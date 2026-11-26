@@ -1,1 +1,0 @@
-# End-to-End-Stock-Market-Data-Engineering-Project
