@@ -61,8 +61,8 @@ I am building it as a hands-on learning project, and this repository documents *
 
 | Phase | Description | Status |
 |-------|-------------|--------|
-| 1 | Environment and infrastructure setup (Docker, Kafka, MinIO, Postgres, Airflow) | 🟡 In progress |
-| 2 | Kafka producer streaming stock data | ⬜ Planned |
+| 1 | Environment and infrastructure setup (Docker, Kafka, MinIO, Postgres, Airflow) | ✅ Done |
+| 2 | Kafka producer streaming stock data | ✅ Done |
 | 3 | Airflow DAGs for orchestration | ⬜ Planned |
 | 4 | MinIO to Snowflake loading | ⬜ Planned |
 | 5 | dbt models, tests and documentation | ⬜ Planned |
@@ -288,9 +288,123 @@ docker exec -it postgres psql -U airflow -d airflow -c "\dt"
 
 ---
 
+## 🎬 Phase 2 Demo: Streaming Stock Data into Kafka
+
+In this phase I built a **Python Kafka producer** that pulls live stock quotes and publishes them to a Kafka topic, where I can watch the messages arrive in real time.
+
+### What I built
+
+- A producer script (`producer/producer.py`) that calls the **Finnhub** quote API
+- Tracks five tickers: **AAPL, GOOGL, MSFT, AMZN, TSLA**
+- Polls roughly every 6 seconds and publishes each quote as a JSON message to the Kafka topic **`stock-quotes`**
+- Streamed a first batch of **935 records**, then verified them in Kafdrop
+
+### Step-by-step walkthrough
+
+#### Step 1: Install the Python dependencies
+
+With the virtual environment active:
+
+```bash
+pip install kafka-python requests python-dotenv
+pip freeze > requirements.txt
+```
+
+#### Step 2: Store your API key safely
+
+Get a free key from [Finnhub](https://finnhub.io/) and put it in a `.env` file (already in `.gitignore`):
+
+```
+FINNHUB_API_KEY=your_key_here
+```
+
+#### Step 3: Write the producer
+
+> ⚠️ Reference version. Replace with your actual `producer.py` if it differs.
+
+```python
+import json
+import os
+import time
+
+import requests
+from dotenv import load_dotenv
+from kafka import KafkaProducer
+
+load_dotenv()
+
+API_KEY = os.getenv("FINNHUB_API_KEY")
+SYMBOLS = ["AAPL", "GOOGL", "MSFT", "AMZN", "TSLA"]
+TOPIC = "stock-quotes"
+
+producer = KafkaProducer(
+    bootstrap_servers="localhost:29092",
+    value_serializer=lambda v: json.dumps(v).encode("utf-8"),
+)
+
+
+def fetch_quote(symbol):
+    url = "https://finnhub.io/api/v1/quote"
+    response = requests.get(url, params={"symbol": symbol, "token": API_KEY}, timeout=10)
+    response.raise_for_status()
+    data = response.json()
+    data["symbol"] = symbol
+    data["fetched_at"] = int(time.time())
+    return data
+
+
+while True:
+    for symbol in SYMBOLS:
+        try:
+            quote = fetch_quote(symbol)
+            producer.send(TOPIC, value=quote)
+            print(f"Sent {symbol}: {quote['c']}")
+        except Exception as e:
+            print(f"Error for {symbol}: {e}")
+    producer.flush()
+    time.sleep(6)
+```
+
+#### Step 4: Run it
+
+```bash
+python producer/producer.py
+```
+
+You should see a line like `Sent AAPL: 189.84` for each ticker on every cycle.
+
+#### Step 5: Verify in Kafdrop
+
+Open http://localhost:9000, click the **`stock-quotes`** topic, then **View Messages**. You should see JSON quotes arriving with fields like current price (`c`), high (`h`), low (`l`), open (`o`) and previous close (`pc`).
+
+> 📸 *Screenshots: producer terminal output, and the `stock-quotes` topic in Kafdrop showing 935 messages.*
+
+### Sample message
+
+```json
+{
+  "c": 189.84,
+  "h": 191.05,
+  "l": 188.42,
+  "o": 190.10,
+  "pc": 189.30,
+  "t": 1764150000,
+  "symbol": "AAPL",
+  "fetched_at": 1764150123
+}
+```
+
+---
+
 ## 🧠 Challenges and Lessons Learned
 
-*(I will fill this in as I hit real problems. Early notes:)*
+### Kafka `KafkaTimeoutError` from the host machine
+
+My first producer run failed with a `KafkaTimeoutError`. The cause was the Kafka listener configuration: a producer running on my laptop (outside Docker) cannot use the internal address `kafka:29092`. The fix was to expose a separate **host listener** and point the producer at `localhost:29092`.
+
+**Lesson:** Kafka advertises its own address back to clients, so containers and host machines need different listeners. Services inside Docker use `kafka:<internal port>`; scripts on your machine use `localhost:<host port>`.
+
+### Other early notes
 
 | Challenge | Solution |
 |-----------|----------|
@@ -320,7 +434,7 @@ docker compose up -d
 
 ## 🔜 Up Next
 
-**Phase 2:** a Python Kafka producer that streams live stock data into a topic, visible in real time on Kafdrop.
+**Phase 3:** a Kafka consumer plus Airflow DAGs that move the streamed quotes from Kafka into MinIO (the raw data lake) on a schedule.
 
 ---
 
