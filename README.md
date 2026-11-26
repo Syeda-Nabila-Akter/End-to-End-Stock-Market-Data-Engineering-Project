@@ -60,9 +60,9 @@ Add your Finnhub key to a `.env` file: `FINNHUB_API_KEY=your_key`
 | Kafdrop (Kafka UI) | http://localhost:9000 |
 | MinIO | http://localhost:9001 |
 
-📖 Full step-by-step build guide: [docs/TUTORIAL.md](docs/TUTORIAL.md)
+📖 Full step-by-step build guide: [TUTORIAL.md](TUTORIAL.md)
 
 ## Author
 
-**<Your Name>** · Data Professional · SQL · Python · Snowflake · dbt · AWS · Power BI
-[LinkedIn](https://linkedin.com/in/<your-handle>)
+**SYEDA NABILA AKTER** · Data Professional · SQL · Python · Snowflake · dbt · AWS · Power BI
+[LinkedIn] (https://www.linkedin.com/in/syeda-nabila-akter-a744721b0/)
