@@ -1,6 +1,6 @@
 # 📈 End-to-End Stock Market Data Engineering Pipeline
 
-A real-time data pipeline that streams live stock quotes through **Kafka**, lands them in a **MinIO** data lake, loads them into **Snowflake**, and models them with **dbt**, orchestrated by **Airflow** and running entirely in **Docker**.
+A real-time data pipeline that streams live stock quotes through **Kafka**, lands them in a **MinIO** data lake, loads them into **Snowflake**, and models them with **dbt**, orchestrated by **Airflow**, visualized in a **Power BI** dashboard, and running entirely in **Docker**.
 
 ![Status](https://img.shields.io/badge/status-in%20progress-yellow)
 ![Kafka](https://img.shields.io/badge/Kafka-streaming-231F20?logo=apachekafka&logoColor=white)
@@ -8,16 +8,30 @@ A real-time data pipeline that streams live stock quotes through **Kafka**, land
 ![Snowflake](https://img.shields.io/badge/Snowflake-warehouse-29B5E8?logo=snowflake&logoColor=white)
 ![dbt](https://img.shields.io/badge/dbt-transformations-FF694B?logo=dbt&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-containerized-2496ED?logo=docker&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power%20BI-dashboard-F2C811?logo=powerbi&logoColor=black)
 
 ## Architecture
 
 ```
-Finnhub API -> Kafka -> MinIO (raw lake) -> Snowflake -> dbt models
+Finnhub API -> Kafka -> MinIO (raw lake) -> Snowflake -> dbt models -> Power BI
                               ^
                   Airflow orchestrates the flow
 ```
 
-> 📸 *Add architecture diagram: `docs/images/architecture.png`*
+![Architecture diagram](architecture.svg)
+
+## Tech stack
+
+| Stage | Tool |
+|-------|------|
+| Source | Finnhub stock quote API |
+| Streaming | Apache Kafka + Zookeeper (Kafdrop for monitoring) |
+| Data lake | MinIO (S3-compatible) |
+| Orchestration | Apache Airflow (metadata in PostgreSQL) |
+| Warehouse | Snowflake |
+| Transformation | dbt |
+| Visualization | Power BI |
+| Infrastructure | Docker Compose |
 
 ## What this demonstrates
 
@@ -33,9 +47,23 @@ Finnhub API -> Kafka -> MinIO (raw lake) -> Snowflake -> dbt models
 |-------|--------|
 | 1. Docker infrastructure (Kafka, MinIO, Postgres, Airflow) | ✅ Done |
 | 2. Kafka producer streaming live quotes (935 records ingested) | ✅ Done |
-| 3. Airflow DAGs: Kafka to MinIO | ⬜ Next |
-| 4. MinIO to Snowflake loading | ⬜ Planned |
-| 5. dbt models, tests and docs | ⬜ Planned |
+| 3. Airflow DAGs: Kafka to MinIO | ✅ Done |
+| 4. MinIO to Snowflake loading | ✅ Done |
+| 5. dbt models, tests and docs | ✅ Done |
+| 6. Power BI dashboard | 🟡 Final step |
+
+## Dashboard
+
+![Power BI dashboard](docs/images/dashboard.png)
+
+Built in Power BI on top of the dbt models in Snowflake. It shows:
+
+- **Latest price** per ticker (AAPL, GOOGL, MSFT, AMZN, TSLA)
+- **Price trend** over time
+- **Daily change %** versus previous close
+- **Day high / low range** per ticker
+
+> 🎥 *Optional: add a short screen recording or GIF of the dashboard here.*
 
 ## Problem solved along the way
 
@@ -59,10 +87,3 @@ Add your Finnhub key to a `.env` file: `FINNHUB_API_KEY=your_key`
 | Airflow | http://localhost:8080 |
 | Kafdrop (Kafka UI) | http://localhost:9000 |
 | MinIO | http://localhost:9001 |
-
-📖 Full step-by-step build guide: [TUTORIAL.md](TUTORIAL.md)
-
-## Author
-
-**SYEDA NABILA AKTER** · Data Professional · SQL · Python · Snowflake · dbt · AWS · Power BI
-[LinkedIn] (https://www.linkedin.com/in/syeda-nabila-akter-a744721b0/)
