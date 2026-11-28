@@ -11,13 +11,6 @@ A real-time data pipeline that streams live stock quotes through **Kafka**, land
 ![Power BI](https://img.shields.io/badge/Power%20BI-dashboard-F2C811?logo=powerbi&logoColor=black)
 
 ## Architecture
-
-```
-Finnhub API -> Kafka -> MinIO (raw lake) -> Snowflake -> dbt models -> Power BI
-                              ^
-                  Airflow orchestrates the flow
-```
-
 ![Architecture diagram](architecture.svg)
 
 ## Tech stack
