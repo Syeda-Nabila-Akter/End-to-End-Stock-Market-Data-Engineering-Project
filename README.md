@@ -47,7 +47,7 @@ A real-time data pipeline that streams live stock quotes through **Kafka**, land
 
 ## Dashboard
 
-![Power BI dashboard](dashboard v1.png)
+![Power BI dashboard](dashboard_v1.png)
 
 Built in Power BI on top of the dbt models in Snowflake. It shows:
 
