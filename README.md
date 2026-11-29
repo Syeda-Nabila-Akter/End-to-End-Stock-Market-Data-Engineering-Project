@@ -2,7 +2,6 @@
 
 A real-time data pipeline that streams live stock quotes through **Kafka**, lands them in a **MinIO** data lake, loads them into **Snowflake**, and models them with **dbt**, orchestrated by **Airflow**, visualized in a **Power BI** dashboard, and running entirely in **Docker**.
 
-![Status](https://img.shields.io/badge/status-in%20progress-yellow)
 ![Kafka](https://img.shields.io/badge/Kafka-streaming-231F20?logo=apachekafka&logoColor=white)
 ![Airflow](https://img.shields.io/badge/Airflow-orchestration-017CEE?logo=apacheairflow&logoColor=white)
 ![Snowflake](https://img.shields.io/badge/Snowflake-warehouse-29B5E8?logo=snowflake&logoColor=white)
