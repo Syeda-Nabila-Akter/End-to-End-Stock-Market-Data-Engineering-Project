@@ -43,7 +43,7 @@ A real-time data pipeline that streams live stock quotes through **Kafka**, land
 | 3. Airflow DAGs: Kafka to MinIO | ✅ Done |
 | 4. MinIO to Snowflake loading | ✅ Done |
 | 5. dbt models, tests and docs | ✅ Done |
-| 6. Power BI dashboard | 🟡 Final step |
+| 6. Power BI dashboard | 🟡 Work in Progress |
 
 ## Dashboard
 
