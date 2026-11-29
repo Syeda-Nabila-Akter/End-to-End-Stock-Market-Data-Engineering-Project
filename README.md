@@ -56,25 +56,6 @@ Built in Power BI on top of the dbt models in Snowflake. It shows:
 - **Daily change %** versus previous close
 - **Day high / low range** per ticker
 
-> 🎥 *Optional: add a short screen recording or GIF of the dashboard here.*
-
-## Problem solved along the way
-
-The producer first failed with a `KafkaTimeoutError`. Kafka was advertising only its internal Docker address, which a script on the host machine can't reach. I fixed it by configuring a separate host listener (`localhost:29092`), so containers and local scripts each get a reachable address.
-
-## Quick start
-
-```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
-python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-docker compose up -d
-python producer/producer.py
-```
-
-Add your Finnhub key to a `.env` file: `FINNHUB_API_KEY=your_key`
-
 | Service | URL |
 |---------|-----|
 | Airflow | http://localhost:8080 |
